@@ -195,6 +195,7 @@ BarWidget {
             moduleName: slot.moduleName,
             registered: slot.registered,
             hasComponent: slot.registryComponent !== null,
+            hasLazyUrl: slot.lazyWidgetUrl !== "",
             loaderStatus: slot.loaderStatus,
             loaderError: slot.loaderError,
             hasActiveItem: slot.activeItem !== null,
@@ -386,16 +387,29 @@ BarWidget {
     readonly property var moduleSettings: root.hostBar && typeof root.hostBar.entrySettings === "function"
       ? root.hostBar.entrySettings(entry)
       : (typeof entry === "object" ? entry : ({}))
+    readonly property string registryName: Util.canonicalWidgetId(moduleName)
     readonly property var registryComponent: {
       if (!root.hostBar || !root.hostBar.barWidgetRegistry) return null
       var w = root.hostBar.barWidgetRegistry.widgets
-      var registryName = Util.canonicalWidgetId(moduleName)
-      return w[registryName] ? w[registryName].component : null
+      return w && w[registryName] ? w[registryName].component : null
     }
-    readonly property bool registered: registryComponent !== null
-    readonly property var activeItem: loader.item
-    readonly property int loaderStatus: loader.status
-    readonly property string loaderError: loader.status === Loader.Error && typeof loader.errorString === "function" ? loader.errorString() : ""
+    readonly property var pluginManifest: {
+      var pr = root.hostBar && root.hostBar.shell ? root.hostBar.shell.pluginRegistry : null
+      if (!pr || !pr.installedPlugins) return null
+      return pr.installedPlugins[registryName] || null
+    }
+    readonly property string lazyWidgetUrl: {
+      if (registryComponent !== null) return ""
+      var pr = root.hostBar && root.hostBar.shell ? root.hostBar.shell.pluginRegistry : null
+      if (!pr || !pluginManifest || typeof pr.entryPointUrl !== "function") return ""
+      if (!Array.isArray(pluginManifest.kinds) || pluginManifest.kinds.indexOf("bar-widget") === -1) return ""
+      return String(pr.entryPointUrl(pluginManifest, "barWidget") || "")
+    }
+    readonly property bool registered: registryComponent !== null || lazyWidgetUrl !== ""
+    readonly property var activeLoader: registryComponent !== null ? registryLoader : urlLoader
+    readonly property var activeItem: activeLoader.item
+    readonly property int loaderStatus: activeLoader.status
+    readonly property string loaderError: activeLoader.status === Loader.Error && typeof activeLoader.errorString === "function" ? activeLoader.errorString() : ""
     readonly property bool panelOpen: root.hostBar && root.hostBar.activePopout === activeItem
 
     readonly property real panelIndicatorExtent: {
@@ -421,12 +435,18 @@ BarWidget {
       if (root.hostBar && typeof root.hostBar.registerModuleSlot === "function") {
         root.hostBar.registerModuleSlot(slotRoot)
       }
+      if (root.hostBar && typeof root.hostBar.registerWidgetHost === "function") {
+        root.hostBar.registerWidgetHost(slotRoot)
+      }
     }
 
     Component.onCompleted: syncModuleSlot()
     Component.onDestruction: {
       if (root.hostBar && typeof root.hostBar.unregisterModuleSlot === "function") {
         root.hostBar.unregisterModuleSlot(slotRoot)
+      }
+      if (root.hostBar && typeof root.hostBar.unregisterWidgetHost === "function") {
+        root.hostBar.unregisterWidgetHost(slotRoot)
       }
     }
 
@@ -443,10 +463,21 @@ BarWidget {
     }
 
     Loader {
-      id: loader
+      id: registryLoader
       anchors.fill: parent
-      active: slotRoot.registered
-      sourceComponent: slotRoot.registered ? slotRoot.registryComponent : null
+      active: slotRoot.registryComponent !== null
+      sourceComponent: slotRoot.registryComponent
+      onLoaded: {
+        slotRoot.injectProps()
+        Qt.callLater(slotRoot.injectProps)
+      }
+    }
+
+    Loader {
+      id: urlLoader
+      anchors.fill: parent
+      active: slotRoot.registryComponent === null && slotRoot.lazyWidgetUrl !== ""
+      source: active ? slotRoot.lazyWidgetUrl : ""
       onLoaded: {
         slotRoot.injectProps()
         Qt.callLater(slotRoot.injectProps)
