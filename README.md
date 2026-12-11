@@ -1,5 +1,8 @@
 # Bar Drawer for Omarchy
 
+> [!WARNING]
+> **Archived / Deprecated:** `omarchy-drawer` is archived and no longer maintained. Omarchy's native tray slide-out (`bar.layout.tray` / `omarchy.tray` / `jfarr.tray`) already handles hosting bar widgets cleanly alongside system tray icons, making a separate custom drawer unnecessary.
+
 [![CodeRabbit Pull Request Reviews](https://img.shields.io/coderabbit/prs/github/nertwork/omarchy-drawer?utm_source=oss&utm_medium=github&utm_campaign=nertwork%2Fomarchy-drawer&labelColor=171717&color=FF570A&link=https%3A%2F%2Fcoderabbit.ai&label=CodeRabbit+Reviews)](https://coderabbit.ai)
 
 A polished, native Omarchy status bar container widget that neatly folds secondary or infrequently used status widgets into a compact, animated drawer.
@@ -145,7 +148,7 @@ bind = $mainMod, D, exec, quickshell ipc -p /usr/share/omarchy/shell call nertwo
 | **[`nertwork/omarchy-ai-agents`](https://github.com/nertwork/omarchy-ai-agents)** | `nertwork.agents` | Real-time status, rate-limit, and token usage bar panel for AI coding assistants (Claude Code, OpenAI Codex, GitHub Copilot, Grok, Antigravity). |
 | **[`nertwork/omarchy-network-info`](https://github.com/nertwork/omarchy-network-info)** | `nertwork.network-info` | Unified network intelligence, public/LAN IP telemetry, Wi-Fi RSSI, and live interface bandwidth monitor for `omarchy-shell`. |
 | **[`nertwork/omarchy-battery-health`](https://github.com/nertwork/omarchy-battery-health)** | `nertwork.power` | Battery health diagnostics, 80% charge threshold limiting, and real-time power draw analytics for Omarchy laptops. |
-| **[`nertwork/omarchy-drawer`](https://github.com/nertwork/omarchy-drawer)** | `nertwork.drawer` | Foldable status bar drawer container for Omarchy widgets with smooth expand/collapse animations. |
+| **[`nertwork/omarchy-drawer`](https://github.com/nertwork/omarchy-drawer)** *(Archived)* | `nertwork.drawer` | Foldable status bar drawer container for Omarchy widgets with smooth expand/collapse animations (superseded by Omarchy's native `bar.layout.tray` slide-out). |
 
 ---
 
